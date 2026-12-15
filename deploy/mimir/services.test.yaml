@@ -14,7 +14,7 @@ dependencies:
 services:
   webapi:
     image:
-      tag: "26.12.14-23.54-8adec80"    # CI → git SHA on main, see §5
+      tag: "26.12.15-09.37-b9ebd10"    # CI → git SHA on main, see §5
     ports:
       - name: http
         containerPort: 8080
