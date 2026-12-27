@@ -21,6 +21,11 @@ public sealed class TestApiFactory : TestWebApplicationFactory<Program>
         // workers steal and abandon each other's jobs in the shared Postgres container.
         builder.UseSetting("Hangfire:SchemaName", $"hangfire_{Guid.NewGuid():N}");
 
+        // This instrumentation mutates Hangfire's process-wide, unsynchronized filter list whenever a
+        // host starts or stops, which crashes job creation in hosts running in parallel.
+        // HangfireInstrumentationTests covers it in isolation.
+        builder.UseSetting("Telemetry:HangfireInstrumentationEnabled", "false");
+
         builder.UseSetting("Cors:AllowedOrigins:0", "https://allowed.test");
 
         // Program.cs only calls AddGoogleAuthentication (Facebook/Apple aren't wired up there yet -
