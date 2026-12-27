@@ -28,6 +28,12 @@ public static class TelemetryConfiguration
 
             var endpoint = new Uri(collectorEndpoint, UriKind.Absolute);
 
+            // The Hangfire instrumentation adds and removes filters in Hangfire's process-wide
+            // GlobalJobFilters, an unsynchronized list that is read whenever a job is created or run.
+            // That is safe with one host per process, but not when several hosts start and stop
+            // concurrently, so the integration tests switch it off.
+            var hangfireInstrumentationEnabled = builder.Configuration.GetTelemetry().HangfireInstrumentationEnabled;
+
             var resourceBuilder = ResourceBuilder
                 .CreateDefault()
                 .AddService(serviceName: serviceName);
@@ -36,22 +42,36 @@ public static class TelemetryConfiguration
                 .AddOpenTelemetry()
                 .ConfigureResource(resource => resource
                     .AddService(serviceName: serviceName))
-                .WithTracing(tracing => tracing
-                    .SetResourceBuilder(resourceBuilder)
-                    .AddSource(TelemetryConfig.ActivitySource.Name)
-                    .AddProcessor(new GraphQlOperationNameProcessor())
-                    .AddAspNetCoreInstrumentation(o => o.Filter = context => !IsHealthCheckPath(context.Request.Path))
-                    .AddHttpClientInstrumentation()
-                    .AddHangfireInstrumentation()
-                    .AddOtlpExporter(o => o.Endpoint = endpoint))
-                .WithMetrics(metrics => metrics
-                    .SetResourceBuilder(resourceBuilder)
-                    .AddMeter(TelemetryConfig.Meter.Name)
-                    .AddAspNetCoreInstrumentation()
-                    .AddHttpClientInstrumentation()
-                    .AddRuntimeInstrumentation()
-                    .AddHangfireInstrumentation()
-                    .AddOtlpExporter(o => o.Endpoint = endpoint));
+                .WithTracing(tracing =>
+                {
+                    tracing
+                        .SetResourceBuilder(resourceBuilder)
+                        .AddSource(TelemetryConfig.ActivitySource.Name)
+                        .AddProcessor(new GraphQlOperationNameProcessor())
+                        .AddAspNetCoreInstrumentation(o => o.Filter = context => !IsHealthCheckPath(context.Request.Path))
+                        .AddHttpClientInstrumentation()
+                        .AddOtlpExporter(o => o.Endpoint = endpoint);
+
+                    if (hangfireInstrumentationEnabled)
+                    {
+                        tracing.AddHangfireInstrumentation();
+                    }
+                })
+                .WithMetrics(metrics =>
+                {
+                    metrics
+                        .SetResourceBuilder(resourceBuilder)
+                        .AddMeter(TelemetryConfig.Meter.Name)
+                        .AddAspNetCoreInstrumentation()
+                        .AddHttpClientInstrumentation()
+                        .AddRuntimeInstrumentation()
+                        .AddOtlpExporter(o => o.Endpoint = endpoint);
+
+                    if (hangfireInstrumentationEnabled)
+                    {
+                        metrics.AddHangfireInstrumentation();
+                    }
+                });
 
             builder.Logging.AddOpenTelemetry(logging =>
             {
