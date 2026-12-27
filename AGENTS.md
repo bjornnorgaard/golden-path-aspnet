@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This repository is a .NET 10 ASP.NET Core minimal API reference application: REST (OpenAPI), GraphQL and gRPC over the same handlers. It uses PostgreSQL via EF Core, Hangfire, FluentValidation (validators are generated from the OpenAPI contracts), OpenTelemetry, and Roslyn source generators for endpoint, validator, service, configuration, and telemetry registration. Contracts are written by hand first; generated code and the compiler hold the implementation to them.
+This repository is a .NET 11 ASP.NET Core minimal API reference application: REST (OpenAPI), GraphQL and gRPC over the same handlers. It uses PostgreSQL via EF Core, Hangfire, FluentValidation (validators are generated from the OpenAPI contracts), OpenTelemetry, and Roslyn source generators for endpoint, validator, service, configuration, and telemetry registration. Contracts are written by hand first; generated code and the compiler hold the implementation to them.
 
 ## Repository layout
 
@@ -18,7 +18,7 @@ This repository is a .NET 10 ASP.NET Core minimal API reference application: RES
 
 ## Prerequisites
 
-- Use the SDK pinned in `src/global.json` (currently .NET 10).
+- Use the SDK pinned in `src/global.json` (currently .NET 11).
 - Run `dotnet` commands from `src/`: `global.json` (SDK pin and the Microsoft.Testing.Platform runner setting that `dotnet test --solution` needs) lives there, and the paths below are relative to it.
 - Docker must be available to run the integration tests because they start PostgreSQL with Testcontainers.
 

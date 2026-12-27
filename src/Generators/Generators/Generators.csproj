@@ -17,9 +17,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <!-- Pinned below 5.x: that version's analyzer host is incompatible with the .NET 10 SDK's bundled
-             compiler, which silently fails to load this generator and drops all generated types. Re-test
-             before bumping. -->
+        <!-- Must not be newer than the compiler bundled with the SDK in global.json (5.12 in SDK 11.0.101), or the
+             compiler refuses to load this generator (CS9057). Bump together with the SDK. -->
         <PackageReference Include="Microsoft.CodeAnalysis.Analyzers">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

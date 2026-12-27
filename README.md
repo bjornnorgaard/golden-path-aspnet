@@ -1,6 +1,6 @@
 # golden-path-aspnet
 
-A .NET 10 ASP.NET Core minimal API reference application — a "golden path" showing how a
+A .NET 11 ASP.NET Core minimal API reference application — a "golden path" showing how a
 production-shaped service fits together: contract-first REST (OpenAPI), GraphQL and gRPC over the same
 feature handlers, source-generated endpoint/service/config registration, EF Core on PostgreSQL,
 Hangfire background jobs, OpenTelemetry, and cookie-session auth (Google sign-in wired up; Facebook and
